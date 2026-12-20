@@ -460,7 +460,7 @@ button:disabled { opacity:.58;cursor:wait;filter:none }
 </nav>
 <main>
 <section class="section active" id="stand"><div class="row spread"><div><h2>Standen</h2><p class="muted">Elke ronde heeft een eigen ranglijst, gesorteerd op totaal en daarna op minste afkeur.</p></div></div><div id="standGroups">Standen verschijnen zodra de organisatie publiceert.</div></section>
-<section class="section" id="banen"><div class="displayhead"><div><h2>Baanoverzicht</h2><p class="muted">Alle rondes in één vast patroon. Per blok staat één team op elke baan.</p></div><button class="bigbutton" id="displayMode">Volledig scherm</button></div><div class="hintbox">Baan 1 toont het eerste team van het blok, baan 2 het tweede, baan 3 het derde en baan 4 het vierde. Ronde 1 blijft altijd zichtbaar; teamnamen van volgende rondes verschijnen zodra de vorige ronde klaar is.</div><p class="note" id="betweenRoundNote"></p><div id="laneGrid">Baanindeling verschijnt zodra de organisatie publiceert.</div></section>
+<section class="section" id="banen"><div class="displayhead"><div><h2>Baanoverzicht</h2><p class="muted">Alle rondes in één vast patroon. Per sessie staat één team op elke baan. De sessienummers lopen door over alle rondes.</p></div><button class="bigbutton" id="displayMode">Volledig scherm</button></div><div class="hintbox">Baan 1 toont het eerste team van de sessie, baan 2 het tweede, baan 3 het derde en baan 4 het vierde. Ronde 1 blijft altijd zichtbaar; teamnamen van volgende rondes verschijnen zodra de vorige ronde klaar is.</div><p class="note" id="betweenRoundNote"></p><div id="laneGrid">Baanindeling verschijnt zodra de organisatie publiceert.</div></section>
 <section class="section" id="regels">
 <div class="rules-page">
 <h2>Regels &amp; voorschriften</h2>
@@ -563,8 +563,8 @@ function renderPublicLanes(rows){
  document.getElementById('laneGrid').innerHTML='<div class="round-board">'+IDS.map(id=>{
   const lanes=rows.filter(r=>r.type==='lane'&&r.round===id);
   const sessions=[...new Set(lanes.map(r=>r.session))].sort((a,b)=>Number(a)-Number(b));
-  const unit=id==='r1'?'Sessie':'Blok';
-  return '<section class="round-panel"><div class="round-panel-title"><h3>'+esc(ROUNDS[id])+'</h3><span>'+sessions.length+' '+(id==='r1'?'sessies':'blokken')+'</span></div><div class="round-session-list">'+sessions.map(session=>{
+  const unit='Sessie';
+  return '<section class="round-panel"><div class="round-panel-title"><h3>'+esc(ROUNDS[id])+'</h3><span>'+sessions.length+' '+'sessies'+'</span></div><div class="round-session-list">'+sessions.map(session=>{
     const group=lanes.filter(r=>r.session===session).sort((a,b)=>Number(a.lane)-Number(b.lane));
     return '<div class="round-session"><div class="round-session-label">'+unit+' '+esc(session)+(group.some(r=>r.status==='waiting')?'<small>Wacht op worp 8</small>':'')+'</div><div class="lane-square-grid">'+group.map(r=>'<article class="lane-square '+(r.status==='assigned'?'':esc(r.status))+'" data-lane="'+esc(r.lane)+'"><span class="lane-square-label">Baan '+esc(r.lane)+'</span><strong class="lane-square-name">'+esc(r.team)+'</strong></article>').join('')+'</div></div>';
   }).join('')+'</div></section>';
