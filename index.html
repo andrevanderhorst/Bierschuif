@@ -445,6 +445,50 @@ button:disabled { opacity:.58;cursor:wait;filter:none }
 @media print { #githubSettings,.public-sync { display:none } }
 
 @media(max-width:680px){.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tab:last-child{grid-column:1/-1}}
+/* Publieksfuncties: team zoeken en per sessie in één oogopslag alle vier de banen. */
+.public-filter-bar { display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:12px;width:min(100%,980px);margin:14px auto;padding:12px 16px;border:1px solid #977042;border-radius:12px;background:#302016 }
+.public-filter-bar label { display:grid;gap:5px;text-align:left;color:#ffdead;font-size:13px;font-weight:750;flex:0 1 400px;min-width:0 }
+.public-filter-bar label.round-filter { flex:0 1 210px }
+.public-filter-bar input,.public-filter-bar select { width:100%;min-width:0; }
+.public-filter-bar .public-count { align-self:center;flex:0 0 auto;min-width:90px;text-align:center;padding:7px 10px;border-radius:10px;border:1px solid #88613c;color:var(--gold);font-size:13px;font-weight:750 }
+.public-team-grid { width:min(100%,980px);margin:14px auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px }
+.public-team-card { min-width:0;background:linear-gradient(145deg,#49301f,#2a1c13);border:1px solid #a87a46;border-radius:14px;padding:15px;text-align:center;box-shadow:0 7px 16px #10090455 }
+.public-team-card h3 { color:#ffe0a6;font-size:clamp(18px,2vw,23px);line-height:1.2;overflow-wrap:anywhere;margin:0 0 9px }
+.public-team-card .placement-status { display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:5px 9px;background:#412b20;border:1px solid #9a7148;color:var(--muted);max-width:100%;overflow-wrap:anywhere }
+.public-team-card .placement-status.qualified { color:#b6f5c5;background:#17452e;border-color:#388456 }
+.public-team-card .placement-status.extra { color:#ffe49b;background:#493a19;border-color:#887033 }
+.public-team-card .placement-status.out { color:#ffc2c2;background:#49282b;border-color:#87444a }
+.public-assignments { display:flex;flex-direction:column;gap:6px;margin-top:12px }
+.public-assignment { display:grid;grid-template-columns:1fr 1.15fr;align-items:center;text-align:left;gap:8px;padding:8px 10px;border:1px solid #795638;border-radius:8px;background:#2c1e15;overflow-wrap:anywhere }
+.public-assignment span { color:var(--muted);font-size:12px }
+.public-assignment strong { color:#fff0d3;font-size:13px;text-align:right }
+.public-session-grid { width:min(100%,1080px);margin:14px auto;display:flex;flex-direction:column;gap:12px }
+.public-session-card { min-width:0;border:1px solid #b17a43;border-radius:14px;overflow:hidden;background:#2e1e15;box-shadow:0 7px 16px #10090455 }
+.public-session-head { display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background-image:linear-gradient(90deg,#24150ced,#492b17ad 65%,#41230855),var(--desert-scene);background-size:100% 100%,155% auto;background-position:center,right 51%;border-bottom:1px solid #ba8146 }
+.public-session-head h3 { margin:0;color:#ffe4ab;font:800 21px/1.2 Georgia,serif;text-shadow:0 2px 6px #140800 }
+.public-session-head span { color:#ffe0b0;font-size:12px;border:1px solid #a87b4d;border-radius:99px;background:#291a11dc;padding:4px 9px;text-align:center }
+.public-session-lanes { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px }
+.public-session-lane { display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-width:0;padding:12px 7px;min-height:84px;border:1px solid #a57545;border-radius:8px;background:linear-gradient(160deg,#563921,#2c1e15) }
+.public-session-lane:nth-child(1){border-top:3px solid #f9c66e}
+.public-session-lane:nth-child(2){border-top:3px solid #a7d6ef}
+.public-session-lane:nth-child(3){border-top:3px solid #91dfae}
+.public-session-lane:nth-child(4){border-top:3px solid #d5acec}
+.public-session-lane span { color:#f8d7a4;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800 }
+.public-session-lane strong { color:#fff2df;font-size:16px;line-height:1.25;overflow-wrap:anywhere;max-width:100% }
+.public-session-lane.waiting,.public-session-lane.open-slot { background:#31231b;border-style:dashed }
+.public-session-lane.waiting strong,.public-session-lane.open-slot strong { color:var(--muted);font-weight:550;font-size:14px }
+.public-session-lane.match { box-shadow:inset 0 0 0 2px #f4c46c;background:#52371b }
+@media(max-width:680px){
+ .public-filter-bar { padding:10px;gap:8px }
+ .public-filter-bar label,.public-filter-bar label.round-filter { flex:1 1 100% }
+ .public-team-grid { grid-template-columns:1fr;gap:10px }
+ .public-team-card { padding:12px }
+ .public-session-lanes { grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:7px }
+ .public-session-head { padding:11px 12px }
+ .public-session-lane { min-height:74px;padding:9px 5px }
+ .public-session-lane strong { font-size:15px }
+}
+
 </style>
 </head>
 <body>
@@ -456,11 +500,21 @@ button:disabled { opacity:.58;cursor:wait;filter:none }
 </div>
 <div class="public-sync"><p id="publicStatus" role="status" aria-live="polite">Gepubliceerde standen laden…</p><button class="secondary" id="refreshPublic" type="button">Nu vernieuwen</button></div></header>
 <nav class="tabs" aria-label="Onderdelen">
-<button class="tab active" data-tab="stand">Standen</button><button class="tab" data-tab="banen">Baanoverzicht</button><button class="tab" data-tab="regels">Regels &amp; voorschriften</button>
+<button class="tab active" data-tab="stand">Standen</button><button class="tab" data-tab="teams">Teams</button><button class="tab" data-tab="sessies">Sessies</button><button class="tab" data-tab="banen">Baanoverzicht</button><button class="tab" data-tab="regels">Regels &amp; voorschriften</button>
 </nav>
 <main>
 <section class="section active" id="stand"><div class="row spread"><div><h2>Standen</h2><p class="muted">Elke ronde heeft een eigen ranglijst, gesorteerd op totaal en daarna op minste afkeur.</p></div></div><div id="standGroups">Standen verschijnen zodra de organisatie publiceert.</div></section>
 <section class="section" id="banen"><div class="displayhead"><div><h2>Baanoverzicht</h2><p class="muted">Alle rondes in één vast patroon. Per sessie staat één team op elke baan. De sessienummers lopen door over alle rondes.</p></div><button class="bigbutton" id="displayMode">Volledig scherm</button></div><div class="hintbox">Baan 1 toont het eerste team van de sessie, baan 2 het tweede, baan 3 het derde en baan 4 het vierde. Ronde 1 blijft altijd zichtbaar; teamnamen van volgende rondes verschijnen zodra de vorige ronde klaar is.</div><p class="note" id="betweenRoundNote"></p><div id="laneGrid">Baanindeling verschijnt zodra de organisatie publiceert.</div></section>
+<section class="section" id="teams">
+<div class="row spread"><div><h2>Teams</h2><p class="muted">Zoek je team en bekijk de vrijgegeven sessies, banen en plaatsing.</p></div></div>
+<div class="public-filter-bar"><label>Zoek een team<input class="control" id="publicTeamSearch" type="search" placeholder="Teamnaam…" autocomplete="off"></label><span class="public-count" id="publicTeamCount">Teams laden…</span></div>
+<div id="publicTeamList"><div class="empty">Teams verschijnen zodra de organisatie publiceert.</div></div>
+</section>
+<section class="section" id="sessies">
+<div class="row spread"><div><h2>Sessies</h2><p class="muted">Bekijk per sessie welke teams op de vier banen spelen.</p></div></div>
+<div class="public-filter-bar"><label class="round-filter">Ronde<select id="publicSessionRound"><option value="all">Alle rondes</option><option value="r1">Ronde 1</option><option value="tussen">Extra kans</option><option value="r2">Ronde 2</option><option value="r3">Finale</option><option value="bonus">Extra prijs</option></select></label><label>Zoek een sessie of team<input class="control" id="publicSessionSearch" type="search" placeholder="Sessie 9 of teamnaam…" autocomplete="off"></label><span class="public-count" id="publicSessionCount">Sessies laden…</span></div>
+<div id="publicSessionList"><div class="empty">Sessies verschijnen zodra de organisatie publiceert.</div></div>
+</section>
 <section class="section" id="regels">
 <div class="rules-page">
 <h2>Regels &amp; voorschriften</h2>
@@ -590,6 +644,82 @@ function publicSources(locationLike=location){
  list.push(new URL('scores.csv',locationLike.href).href);
  return list;
 }
+/* Openbare teamzoeker en compact sessieoverzicht; alleen reeds vrijgegeven CSV-gegevens. */
+let displayedPublicRows=null;
+function normSearch(s){return String(s??'').trim().toLocaleLowerCase('nl-NL');}
+function teamLaneSort(a,b){return Number(a.session)-Number(b.session)||Number(a.lane)-Number(b.lane);}
+function publicTeamEntries(rows){
+ const initial=rows.filter(r=>r.type==='lane'&&r.round==='r1'&&r.status==='assigned').sort(teamLaneSort);
+ const entries=initial.map(r=>({name:r.team,initial:r}));
+ const count=new Map();for(const t of entries)count.set(t.name,(count.get(t.name)||0)+1);
+ // Ook deelnemers zonder een ingevulde baan in een geldige publicatie tonen.
+ const roster=rows.filter(r=>r.round==='r1'&&(r.type==='participant'||r.type==='rank'));
+ const seen=new Map();
+ for(const r of roster){
+  const n=(seen.get(r.team)||0)+1;seen.set(r.team,n);
+  if(n>(count.get(r.team)||0))entries.push({name:r.team,initial:null});
+ }
+ return entries.sort((a,b)=>a.name.localeCompare(b.name,'nl',{sensitivity:'base'})||(a.initial&&b.initial?teamLaneSort(a.initial,b.initial):0));
+}
+function publishedTeamStatus(name,rows,unique){
+ if(!unique)return {label:'Teamnaam komt meerdere keren voor',kind:'wait'};
+ const rank=id=>rows.find(r=>r.type==='rank'&&r.round===id&&r.team===name);
+ const assigned=id=>rows.some(r=>r.type==='lane'&&r.round===id&&r.status==='assigned'&&r.team===name);
+ const final=rank('r3'),second=rank('r2'),extra=rank('tussen'),first=rank('r1');
+ if(final)return {label:'Finale · plaats '+final.place+(Number(final.place)===1?' · speelt voor extra prijs':''),kind:'qualified'};
+ if(assigned('r3'))return {label:'Door naar finale',kind:'qualified'};
+ if(second)return {label:Number(second.place)>4?'Uitgeschakeld · ronde 2':'Door naar finale',kind:Number(second.place)>4?'out':'qualified'};
+ if(assigned('r2')||(extra&&Number(extra.place)<=4))return {label:'Door naar ronde 2',kind:'qualified'};
+ if(extra&&Number(extra.place)>4)return {label:'Uitgeschakeld · extra kans',kind:'out'};
+ if(first&&Number(first.place)<=12)return {label:'Direct door naar ronde 2',kind:'qualified'};
+ if(first||assigned('tussen'))return {label:'Speelt extra kans',kind:'extra'};
+ return {label:'Wacht op uitslag ronde 1',kind:'wait'};
+}
+function renderPublicTeams(rows){
+ const entries=publicTeamEntries(rows),query=normSearch(document.getElementById('publicTeamSearch').value);
+ const visible=entries.filter(t=>normSearch(t.name).includes(query));
+ document.getElementById('publicTeamCount').textContent=visible.length+' van '+entries.length+' teams';
+ const names=new Map();for(const t of entries)names.set(t.name,(names.get(t.name)||0)+1);
+ document.getElementById('publicTeamList').innerHTML=visible.length?'<div class="public-team-grid">'+visible.map(team=>{
+  const unique=names.get(team.name)===1;
+  const assignments=unique?IDS.flatMap(id=>rows.filter(r=>r.type==='lane'&&r.round===id&&r.status==='assigned'&&r.team===team.name).sort(teamLaneSort)):(team.initial?[team.initial]:[]);
+  const status=publishedTeamStatus(team.name,rows,unique);
+  return '<article class="public-team-card"><h3>'+esc(team.name)+'</h3><span class="placement-status '+esc(status.kind)+'">'+esc(status.label)+'</span>'
+   +'<div class="public-assignments">'+(assignments.length?assignments.map(a=>'<div class="public-assignment"><span>'+esc(ROUNDS[a.round])+'</span><strong>Sessie '+esc(a.session)+' · Baan '+esc(a.lane)+'</strong></div>').join(''):'<p class="muted">Baanindeling volgt.</p>')+'</div></article>';
+ }).join('')+'</div>':'<div class="empty">Geen teams gevonden.</div>';
+}
+function renderPublicSessions(rows){
+ const selected=document.getElementById('publicSessionRound').value||'all';
+ const query=normSearch(document.getElementById('publicSessionSearch').value);
+ let groups=[];
+ for(const id of IDS){
+  if(selected!=='all'&&selected!==id)continue;
+  const lanes=rows.filter(r=>r.type==='lane'&&r.round===id);
+  const sessions=[...new Set(lanes.map(r=>r.session))].sort((a,b)=>Number(a)-Number(b));
+  for(const session of sessions){
+   const group=lanes.filter(r=>r.session===session).sort(teamLaneSort);
+   if(query&&!normSearch('Sessie '+session).includes(query)&&!group.some(r=>r.status==='assigned'&&normSearch(r.team).includes(query)))continue;
+   groups.push({id,session,lanes:group});
+  }
+ }
+ document.getElementById('publicSessionCount').textContent=groups.length+' '+(groups.length===1?'sessie':'sessies');
+ document.getElementById('publicSessionList').innerHTML=groups.length?'<div class="public-session-grid">'+groups.map(group=>{
+  return '<article class="public-session-card"><div class="public-session-head"><h3>Sessie '+esc(group.session)+'</h3><span>'+esc(ROUNDS[group.id])+'</span></div><div class="public-session-lanes">'+[1,2,3,4].map(number=>{
+   const lane=group.lanes.find(r=>Number(r.lane)===number);
+   const name=lane?lane.team:'Nog niet bekend';
+   const kind=lane?lane.status:'waiting';
+   const highlighted=query&&kind==='assigned'&&normSearch(name).includes(query);
+   return '<div class="public-session-lane '+esc(kind)+(highlighted?' match':'')+'"><span>Baan '+number+'</span><strong>'+esc(name)+'</strong></div>';
+  }).join('')+'</div></article>';
+ }).join('')+'</div>':'<div class="empty">'+(query?'Geen sessies gevonden.':'De sessies voor deze ronde verschijnen zodra de organisatie de indeling publiceert.')+'</div>';
+}
+function renderPublicExtra(rows){
+ displayedPublicRows=rows;renderPublicTeams(rows);renderPublicSessions(rows);
+}
+document.getElementById('publicTeamSearch').addEventListener('input',()=>{if(displayedPublicRows)renderPublicTeams(displayedPublicRows)});
+document.getElementById('publicSessionSearch').addEventListener('input',()=>{if(displayedPublicRows)renderPublicSessions(displayedPublicRows)});
+document.getElementById('publicSessionRound').addEventListener('change',()=>{if(displayedPublicRows)renderPublicSessions(displayedPublicRows)});
+
 let lastStamp=null,refreshBusy=false;
 const publicStatus=document.getElementById('publicStatus');
 async function loadPublishedScores(){
@@ -612,7 +742,7 @@ async function loadPublishedScores(){
   if(!valid.length)throw Error('Geen geldig gepubliceerd scores.csv bereikbaar.');
   const latest=valid.sort((a,b)=>Date.parse(b.stamp)-Date.parse(a.stamp))[0];
   if(!lastStamp||Date.parse(latest.stamp)>=Date.parse(lastStamp)){
-   if(lastStamp!==latest.stamp){renderPublicStand(latest.rows);renderPublicLanes(latest.rows)}
+   if(lastStamp!==latest.stamp){renderPublicStand(latest.rows);renderPublicLanes(latest.rows);renderPublicExtra(latest.rows)}
    lastStamp=latest.stamp;
   }
   publicStatus.textContent='Laatste publicatie: '+new Date(lastStamp).toLocaleString('nl-NL')+' · automatische controle elke 30 seconden';
