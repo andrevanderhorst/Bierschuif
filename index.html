@@ -502,6 +502,7 @@ button:disabled { opacity:.58;cursor:wait;filter:none }
 #soStand:not(:empty),#soLanes:not(:empty){margin-bottom:20px}
 @media(max-width:1020px){.so-lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){#soPublic .so-lanes{grid-template-columns:1fr}.so-lane{padding:9px}.so-lanes{gap:6px}.so-throws{grid-template-columns:repeat(8,1fr);font-size:14px}}
+.stand-card .row-number{width:3ch;text-align:center;color:#e6c699;font-variant-numeric:tabular-nums;border-right:1px solid #795638;padding-inline:5px}
 
 body.has-sponsors{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 #publicSponsors{position:fixed;inset:auto 0 0;z-index:1000;background:#24160e;color:#fff4d8;display:flex;align-items:stretch;border-top:2px solid #ffc359;box-shadow:0 -4px 16px #12090066;padding-bottom:env(safe-area-inset-bottom,0px);font-size:clamp(16px,2vw,24px);font-weight:750}
@@ -513,6 +514,29 @@ body.has-sponsors{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .sponsor-run span::after{content:"◆";color:#ffc359;font-size:.52em;margin-left:1.9em}
 #sponsorToggle{background:#392818;color:#ffda8b;font-size:14px;border:none;border-left:1px solid #815d38;border-radius:0;padding:0 12px}
 @media print{#publicSponsors{display:none!important}body.has-sponsors{padding-bottom:0}}
+#standGroups .stand-groups{width:100%;margin:0 auto}
+#standGroups .stand-card{background:#332217;border:1px solid #996839;border-radius:14px;padding:clamp(9px,1.3vw,18px);color:#ffedce;text-align:left;container-type:inline-size}
+.result-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.result-title h3{margin:0;color:#ffdc95;font:750 19px/1.3 system-ui,sans-serif}
+.result-title span{font-size:14px}
+#standGroups .stand-card p{padding:0;text-align:left;color:#e5caad;margin:10px 0 0}
+#standGroups .tablewrap{border:1px solid #74543b;border-radius:11px;margin:14px 0 0}
+#standGroups table{width:100%;min-width:0}
+#standGroups th{background:#533823;white-space:normal}
+#standGroups td,#standGroups th{text-align:center;border-bottom-color:#694b36}
+#standGroups tbody tr{background:none}
+#standGroups td.pos{color:#ffedce;text-shadow:none;font-weight:500}
+#standGroups td.score{font-weight:850;font-size:18px;color:#ffcf77}
+#standGroups .so-lanes{grid-template-columns:repeat(4,minmax(0,1fr))}
+#standGroups .so-throws{grid-template-columns:repeat(4,minmax(0,1fr))}
+@container(max-width:850px){#standGroups .so-lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:480px){
+ #standGroups .so-lanes{grid-template-columns:1fr}
+ #standGroups th,#standGroups td{font-size:12px;padding:8px 3px}
+ #standGroups th{font-size:9px;letter-spacing:0}
+ #standGroups td.score{font-size:14px}
+ #standGroups .so-throws{grid-template-columns:repeat(8,minmax(0,1fr));font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -526,7 +550,7 @@ body.has-sponsors{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 <button class="tab active" data-tab="stand">Standen</button><button id="soTab" class="tab" data-tab="shootout">Shoot-out</button><button class="tab" data-tab="teams">Teams</button><button class="tab" data-tab="sessies">Sessies</button><button class="tab" data-tab="banen">Baanoverzicht</button><button class="tab" data-tab="regels">Regels &amp; voorschriften</button><button class="tab menu-action" id="displayMode" type="button" aria-pressed="false">Volledig scherm</button>
 </nav>
 <main>
-<section class="section active" id="stand"><div class="row spread"><div><h2>Standen</h2></div></div><div id="soStand"></div><div id="standGroups">Wacht op publicatie.</div></section>
+<section class="section active" id="stand"><div id="soStand"></div><div id="standGroups">Wacht op publicatie.</div></section>
 <section class="section" id="shootout"><h2>Shoot-out</h2><div id="soPublic">Wacht op publicatie.</div></section><section class="section" id="banen"><div class="displayhead"><div><h2>Baanoverzicht</h2></div></div><div id="soLanes"></div><div id="laneGrid">Wacht op publicatie.</div></section>
 <section class="section" id="teams">
 <div class="row spread"><div><h2>Teams</h2></div></div>
@@ -643,6 +667,10 @@ function renderSeries(rows){
   const result=visible&&!compact?'<h4>Stand shoot-out</h4><div class="tablewrap"><table style="min-width:0;width:100%"><thead><tr><th>Pl.</th><th class="team">Team</th><th>Punten</th><th>Afkeur</th></tr></thead><tbody>'+ranked.map(r=>'<tr><td>'+(ranked.findIndex(t=>t.total===r.total&&t.misses===r.misses)+1)+'</td><td class="team">'+esc(r.team)+'</td><td class="score">'+esc(r.total)+'</td><td>'+esc(r.misses)+'</td></tr>').join('')+'</tbody></table></div>':'';
   const heading=first.round==='manual'?'Handmatig · Shoot-out '+first.shootout_id:ROUNDS[first.round]+' · Plaats '+first.place+' · Serie '+first.series;
   const label=live?'Bezig':first.status==='replay'?'Gelijk · vervolgserie':'Afgerond';
+  if(visible&&!compact){
+   const rankedLanes=ranked.map(r=>({...r,status:'assigned',place:ranked.findIndex(t=>t.total===r.total&&t.misses===r.misses)+1}));
+   return '<article class="public-so"><header class="so-title"><h3>'+esc(heading)+'</h3><span>'+label+'</span></header>'+result+rankedLaneCards(rankedLanes,rankedLanes)+'</article>';
+  }
   const sessions=[...new Set(group.map(x=>x.session))].sort((a,b)=>a-b);
   const current=first.current_session||null;
   return '<article class="public-so"><header class="so-title"><h3>'+esc(heading)+'</h3><span class="'+(live?'so-active':'')+'">'+label+'</span></header>'+(!visible?'<p>De stand verschijnt zodra voor alle teams worp 8 is ingevuld.</p>':result)+sessions.map(n=>{
@@ -667,22 +695,52 @@ for(const id of ['soStand','soLanes'])document.getElementById(id).addEventListen
  if(e.target.closest('[data-so-open]')){document.getElementById('soTab').click();document.getElementById('soPublic').scrollIntoView({block:'start'})}
 });
 
-function renderPublicStand(rows){
- document.getElementById('standGroups').innerHTML='<div class="stand-groups">'+IDS.map(id=>{
-  const header=rows.find(r=>r.type==='stand'&&r.round===id);
-  if(header.status==='locked')return '<section class="stand-card stand-locked"><div class="stand-card-title"><h3>'+esc(ROUNDS[id])+'</h3><span>Stand volgt</span></div><p>Volgt na afronding van '+esc(ROUNDS[PREV[id]])+'.</p></section>';
-  if(header.status==='pending'){
-   const participants=rows.filter(r=>r.type==='participant'&&r.round===id);
-   // De CSV blijft compatibel: voorlopige standen worden als participant-rijen gepubliceerd, niet als definitieve rank-rijen.
-   if(participants.some(r=>r.status==='shootout')){
-    const provisional=[...participants].sort((a,b)=>Number(a.place)-Number(b.place));
-    return '<section class="stand-card"><div class="stand-card-title"><h3>'+esc(ROUNDS[id])+'</h3><span>Voorlopige stand</span></div><div class="shootout-alert">Shoot-out · '+provisional.filter(r=>r.status==='shootout').map(r=>esc(r.team)).join(' · ')+'</div><div class="tablewrap"><table><thead><tr><th>Nr.</th><th class="team">Team</th><th>Totaal</th><th>Afkeur</th>'+(rows[0].shootout_losses!==undefined?'<th>Verloren<br>shoot-out</th>':'')+'</tr></thead><tbody>'+provisional.map(r=>'<tr><td class="pos">'+esc(r.place)+'</td><td class="team">'+esc(r.team)+(r.status==='shootout'?' <span class="shootout-needed">Shoot-out nodig</span>':'')+'</td><td class="score">'+esc(r.total)+'</td><td class="'+(Number(r.misses)?'bad':'')+'">'+esc(r.misses)+'</td>'+(r.shootout_losses!==undefined?'<td>'+esc(r.shootout_losses)+'</td>':'')+'</tr>').join('')+'</tbody></table></div></section>';
-   }
-   return '<section class="stand-card stand-locked"><div class="stand-card-title"><h3>'+esc(ROUNDS[id])+'</h3><span>'+participants.length+' deelnemers</span></div><p>Uitslag volgt na afronding van de ronde.</p><div class="tablewrap"><table><thead><tr><th class="team">Deelnemers</th></tr></thead><tbody>'+participants.map(r=>'<tr><td class="team">'+esc(r.team)+'</td></tr>').join('')+'</tbody></table></div></section>';
-  }
-  const ranked=rows.filter(r=>r.type==='rank'&&r.round===id).sort((a,b)=>Number(a.place)-Number(b.place));
-  return '<section class="stand-card"><div class="stand-card-title"><h3>'+esc(ROUNDS[id])+'</h3><span>'+ranked.length+' teams</span></div><div class="tablewrap"><table><thead><tr><th>Nr.</th><th class="team">Team</th><th>Totaal</th><th>Afkeur</th>'+(rows[0].shootout_losses!==undefined?'<th>Verloren<br>shoot-out</th>':'')+'</tr></thead><tbody>'+ranked.map(r=>'<tr><td class="pos">'+esc(r.place)+'</td><td class="team">'+esc(r.team)+'</td><td class="score">'+esc(r.total)+'</td><td class="'+(Number(r.misses)?'bad':'')+'">'+esc(r.misses)+'</td>'+(r.shootout_losses!==undefined?'<td>'+esc(r.shootout_losses)+'</td>':'')+'</tr>').join('')+'</tbody></table></div></section>';
+function rankedLaneCards(teams,lanes){
+ const remaining=lanes.filter(l=>l.status==='assigned');
+ return '<div class="so-session">Worpen per team</div><div class="so-lanes">'+teams.map(t=>{
+  const index=remaining.findIndex(l=>l.team===t.team&&
+    (String(l.place??'')===''||Number(l.place)===Number(t.place))&&
+    (String(l.total??'')===''||(Number(l.total)===Number(t.total)&&Number(l.misses)===Number(t.misses))));
+  const lane=index<0?null:remaining.splice(index,1)[0];
+  const label='Plaats '+esc(t.place)+(lane?' · Sessie '+esc(lane.session)+' · Baan '+esc(lane.lane):'');
+  let detail='<div class="so-points"><b>'+esc(t.total)+' pnt</b> · '+esc(t.misses)+' afkeur</div>';
+  if(String(lane?.w8??'')!=='')detail+='<div class="so-throws">'+Array.from({length:8},(_,k)=>{
+   const v=String(lane['w'+(k+1)]??'').toUpperCase();
+   return '<span class="'+(v==='X'?'so-x':'')+'"><small>W'+(k+1)+'</small>'+esc(v||'–')+'</span>';
+  }).join('')+'</div>';
+  return '<div class="so-lane"><small>'+label+'</small><strong>'+esc(t.team)+'</strong>'+detail+'</div>';
  }).join('')+'</div>';
+}
+function roundStandings(rows,ids,labels,previous){
+ return '<div class="stand-groups">'+ids.map(id=>{
+  const data=rows.filter(r=>r.round===id),status=data.find(r=>r.type==='stand').status;
+  const locked=status==='locked',finished=status==='complete';
+  const teams=data.filter(r=>r.type===(finished?'rank':'participant'));
+  const ties=teams.filter(r=>r.status==='shootout');
+  const ready=finished||ties.length>0;
+  const stateText=locked?'Stand volgt':finished?'Afgerond':ready?'Voorlopige stand':teams.length+' deelnemers';
+  const title='<div class="result-title"><h3>'+esc(labels[id])+'</h3><span>'+stateText+'</span></div>';
+  if(locked)return '<section class="stand-card stand-locked">'+title+'<p>Volgt na afronding van '+esc(labels[previous[id]])+'.</p></section>';
+  const numbered=id==='r1'||id==='r2',losses=ready&&teams.some(t=>t.shootout_losses!==undefined);
+  const head=(numbered?'<th class="row-number">Nr.</th>':'')+(ready?'<th>Pl.</th>':'')+'<th class="team">Team</th>'+(ready?'<th>Punten</th><th>Afkeur</th>':'')+(losses?'<th>Verloren<br>shoot-out</th>':'');
+  if(ready)teams.sort((a,b)=>Number(a.place)-Number(b.place));
+  const table=teams.map((t,i)=>'<tr>'+(numbered?'<td class="row-number">'+(i+1)+'</td>':'')+(ready?'<td class="pos">'+esc(t.place)+'</td>':'')+'<td class="team">'+esc(t.team)+(t.status==='shootout'?' <span class="shootout-needed">Shoot-out nodig</span>':'')+'</td>'+(ready?'<td class="score">'+esc(t.total)+'</td><td>'+esc(t.misses)+'</td>':'')+(losses?'<td>'+esc(t.shootout_losses)+'</td>':'')+'</tr>').join('');
+  const lanes=data.filter(r=>r.type==='lane');
+  const sessions=[...new Set(lanes.map(r=>r.session))].sort((a,b)=>a-b);
+  const cards=ready?rankedLaneCards(teams,lanes):sessions.map(n=>{
+   const group=lanes.filter(r=>r.session===n);
+   return '<div class="so-session">Sessie '+esc(n)+'</div><div class="so-lanes">'+Array.from({length:4},(_,j)=>{
+    const lane=group.find(r=>Number(r.lane)===j+1),label='<small>Baan '+(j+1)+'</small>';
+    if(!lane||lane.status!=='assigned')return '<div class="so-lane so-free">'+label+(lane?.status==='waiting'?'Indeling volgt':'Vrij')+'</div>';
+    return '<div class="so-lane">'+label+'<strong>'+esc(lane.team)+'</strong></div>';
+   }).join('')+'</div>';
+  }).join('');
+  const notice=!ready?'<p>De uitslag verschijnt zodra alle teams in deze ronde worp 8 hebben ingevuld.</p>':ties.length?'<div class="shootout-alert">Shoot-out nodig · '+ties.map(t=>'Plaats '+esc(t.place)+' · '+esc(t.team)).join(' / ')+'</div>':'';
+  return '<section class="stand-card">'+title+notice+'<div class="tablewrap"><table><thead><tr>'+head+'</tr></thead><tbody>'+table+'</tbody></table></div>'+cards+'</section>';
+ }).join('')+'</div>';
+}
+function renderPublicStand(rows){
+ document.getElementById('standGroups').innerHTML=roundStandings(rows,IDS,ROUNDS,PREV);
 }
 function renderPublicLanes(rows){
  document.getElementById('laneGrid').innerHTML='<div class="round-board">'+IDS.map(id=>{
