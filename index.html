@@ -502,6 +502,17 @@ button:disabled { opacity:.58;cursor:wait;filter:none }
 #soStand:not(:empty),#soLanes:not(:empty){margin-bottom:20px}
 @media(max-width:1020px){.so-lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){#soPublic .so-lanes{grid-template-columns:1fr}.so-lane{padding:9px}.so-lanes{gap:6px}.so-throws{grid-template-columns:repeat(8,1fr);font-size:14px}}
+
+body.has-sponsors{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+#publicSponsors{position:fixed;inset:auto 0 0;z-index:1000;background:#24160e;color:#fff4d8;display:flex;align-items:stretch;border-top:2px solid #ffc359;box-shadow:0 -4px 16px #12090066;padding-bottom:env(safe-area-inset-bottom,0px);font-size:clamp(16px,2vw,24px);font-weight:750}
+#publicSponsors[hidden]{display:none}
+#publicSponsors strong{display:flex;align-items:center;background:#ffc359;color:#321b08;text-transform:uppercase;letter-spacing:.06em;font-size:.66em;padding:0 1em;white-space:nowrap}
+#sponsorView{overflow:hidden;flex:1;min-width:0;display:flex;align-items:center;min-height:clamp(44px,5vw,58px)}
+#publicTrack,.sponsor-run{display:flex;flex:none;width:max-content;white-space:nowrap;align-items:center}
+.sponsor-run span{display:inline-flex;align-items:center;padding-left:1em}
+.sponsor-run span::after{content:"◆";color:#ffc359;font-size:.52em;margin-left:1.9em}
+#sponsorToggle{background:#392818;color:#ffda8b;font-size:14px;border:none;border-left:1px solid #815d38;border-radius:0;padding:0 12px}
+@media print{#publicSponsors{display:none!important}body.has-sponsors{padding-bottom:0}}
 </style>
 </head>
 <body>
@@ -567,6 +578,7 @@ button:disabled { opacity:.58;cursor:wait;filter:none }
 </div>
 </section>
 </main>
+<aside id="publicSponsors" hidden aria-label="Sponsoren"><strong>Met dank aan</strong><div id="sponsorView"><div id="publicTrack" aria-hidden="true"></div></div><button id="sponsorToggle" type="button">Pauze</button></aside>
 <script>const CSV_HEADER=['type','round','status','session','lane','team','place','total','misses','published_at','shootout_losses','shootout_id','series','w1','w2','w3','w4','w5','w6','w7','w8','current_session'];
 const ROUNDS={r1:'Ronde 1',tussen:'Extra kans',r2:'Ronde 2',r3:'Finale',bonus:'Extra prijs'};
 const PREV={tussen:'r1',r2:'tussen',r3:'r2',bonus:'r3'};
@@ -778,6 +790,44 @@ document.getElementById('publicSessionSearch').addEventListener('input',()=>{if(
 document.getElementById('publicSessionRound').addEventListener('change',()=>{if(displayedPublicRows)renderPublicSessions(displayedPublicRows)});
 
 let lastStamp=null,refreshBusy=false;
+function setupPublicTicker(){
+ const bar=document.getElementById('publicSponsors'),view=document.getElementById('sponsorView'),track=document.getElementById('publicTrack'),toggle=document.getElementById('sponsorToggle');
+ let config=null,key='',motion=null,paused=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;
+ function draw(){
+  bar.hidden=!config;
+  document.body.classList.toggle('has-sponsors',!!config);
+  if(!config){motion?.cancel();motion=null;key='';track.replaceChildren();bar.setAttribute('aria-label','Sponsoren');return}
+  const signature=JSON.stringify([config.names,config.speed,view.clientWidth,view.clientHeight]);
+  if(signature!==key){
+   motion?.cancel();motion=null;
+   const line=document.createElement('div');line.className='sponsor-run';
+   for(const name of config.names){const item=document.createElement('span');item.textContent=name;line.appendChild(item)}
+   bar.setAttribute('aria-label','Met dank aan '+config.names.join(', '));
+   track.replaceChildren(line);
+   const width=line.getBoundingClientRect().width;
+   if(!width){key='';return}
+   key=signature;
+   for(let i=0;i<Math.ceil(view.clientWidth/width);i++)track.appendChild(line.cloneNode(true));
+   motion=track.animate?.([{transform:'translateX(0)'},{transform:'translateX(-'+width+'px)'}],{duration:1000*width/config.speed,iterations:Infinity,easing:'linear'});
+  }
+  toggle.hidden=config.paused||!motion;
+  toggle.textContent=paused?'Hervat':'Pauze';
+  if(config.paused||paused)motion?.pause();else motion?.play();
+ }
+ toggle.addEventListener('click',()=>{paused=!paused;draw()});
+ window.addEventListener('resize',draw);
+ return rows=>{
+  config=null;
+  try{
+   const t=JSON.parse(rows.find(r=>r.type==='meta')?.series||'{}').ticker;
+   if(t?.on===true&&Array.isArray(t.names)&&t.names.length&&t.names.every(n=>typeof n==='string'&&n.trim()))
+    config={names:t.names,speed:[45,75,115].includes(t.speed)?t.speed:75,paused:t.paused===true};
+  }catch{}
+  draw();
+ };
+}
+const renderPublicTicker=setupPublicTicker();
+
 const publicStatus=document.getElementById('publicStatus');
 async function loadPublishedScores(){
  if(refreshBusy)return;refreshBusy=true;document.getElementById('refreshPublic').disabled=true;
@@ -799,7 +849,7 @@ async function loadPublishedScores(){
   if(!valid.length)throw Error('Geen geldig gepubliceerd scores.csv bereikbaar.');
   const latest=valid.sort((a,b)=>Date.parse(b.stamp)-Date.parse(a.stamp))[0];
   if(!lastStamp||Date.parse(latest.stamp)>=Date.parse(lastStamp)){
-   if(lastStamp!==latest.stamp){renderPublicStand(latest.rows);renderPublicLanes(latest.rows);renderPublicExtra(latest.rows)}
+   if(lastStamp!==latest.stamp){renderPublicStand(latest.rows);renderPublicLanes(latest.rows);renderPublicExtra(latest.rows);renderPublicTicker(latest.rows)}
    lastStamp=latest.stamp;
   }
   publicStatus.textContent='Bijgewerkt: '+new Date(lastStamp).toLocaleString('nl-NL');
