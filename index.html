@@ -718,7 +718,8 @@ function roundStandings(rows,ids,labels,previous){
   const teams=data.filter(r=>r.type===(finished?'rank':'participant'));
   const ties=teams.filter(r=>r.status==='shootout');
   const ready=finished||ties.length>0;
-  const stateText=locked?'Stand volgt':finished?'Afgerond':ready?'Voorlopige stand':teams.length+' deelnemers';
+  const directOnly=id==='r2'&&!ready&&!locked&&teams.length===12;
+  const stateText=directOnly?'12 van 16 teams':locked?'Stand volgt':finished?'Afgerond':ready?'Voorlopige stand':teams.length+' deelnemers';
   const title='<div class="result-title"><h3>'+esc(labels[id])+'</h3><span>'+stateText+'</span></div>';
   if(locked)return '<section class="stand-card stand-locked">'+title+'<p>Volgt na afronding van '+esc(labels[previous[id]])+'.</p></section>';
   const numbered=id==='r1'||id==='r2',losses=ready&&teams.some(t=>t.shootout_losses!==undefined);
@@ -735,7 +736,7 @@ function roundStandings(rows,ids,labels,previous){
     return '<div class="so-lane">'+label+'<strong>'+esc(lane.team)+'</strong></div>';
    }).join('')+'</div>';
   }).join('');
-  const notice=!ready?'<p>De uitslag verschijnt zodra alle teams in deze ronde worp 8 hebben ingevuld.</p>':ties.length?'<div class="shootout-alert">Shoot-out nodig · '+ties.map(t=>'Plaats '+esc(t.place)+' · '+esc(t.team)).join(' / ')+'</div>':'';
+  const notice=directOnly?'<p>Deze 12 teams zijn rechtstreeks geplaatst. De laatste 4 volgen na de extra kans.</p>':!ready?'<p>De uitslag verschijnt zodra alle teams in deze ronde worp 8 hebben ingevuld.</p>':ties.length?'<div class="shootout-alert">Shoot-out nodig · '+ties.map(t=>'Plaats '+esc(t.place)+' · '+esc(t.team)).join(' / ')+'</div>':'';
   return '<section class="stand-card">'+title+notice+'<div class="tablewrap"><table><thead><tr>'+head+'</tr></thead><tbody>'+table+'</tbody></table></div>'+cards+'</section>';
  }).join('')+'</div>';
 }
