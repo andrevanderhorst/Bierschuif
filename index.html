@@ -722,7 +722,7 @@ function roundStandings(rows,ids,labels,previous){
   const stateText=directOnly?'12 van 16 teams':locked?'Stand volgt':finished?'Afgerond':ready?'Voorlopige stand':teams.length+' deelnemers';
   const title='<div class="result-title"><h3>'+esc(labels[id])+'</h3><span>'+stateText+'</span></div>';
   if(locked)return '<section class="stand-card stand-locked">'+title+'<p>Volgt na afronding van '+esc(labels[previous[id]])+'.</p></section>';
-  const numbered=id==='r1'||id==='r2',losses=ready&&teams.some(t=>t.shootout_losses!==undefined);
+  const numbered=['r1','tussen','r2'].includes(id),losses=ready&&teams.some(t=>t.shootout_losses!==undefined);
   const head=(numbered?'<th class="row-number">Nr.</th>':'')+(ready?'<th>Pl.</th>':'')+'<th class="team">Team</th>'+(ready?'<th>Punten</th><th>Afkeur</th>':'')+(losses?'<th>Verloren<br>shoot-out</th>':'');
   if(ready)teams.sort((a,b)=>Number(a.place)-Number(b.place));
   const table=teams.map((t,i)=>'<tr>'+(numbered?'<td class="row-number">'+(i+1)+'</td>':'')+(ready?'<td class="pos">'+esc(t.place)+'</td>':'')+'<td class="team">'+esc(t.team)+(t.status==='shootout'?' <span class="shootout-needed">Shoot-out nodig</span>':'')+'</td>'+(ready?'<td class="score">'+esc(t.total)+'</td><td>'+esc(t.misses)+'</td>':'')+(losses?'<td>'+esc(t.shootout_losses)+'</td>':'')+'</tr>').join('');
